@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hafiz Quran Academy</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin:0;
+    font-family:'Poppins',sans-serif;
+    background:#0f172a;
+    color:white;
+}
+
+/* HEADER */
+header {
+    background:linear-gradient(90deg,#16a34a,#22c55e);
+    padding:25px;
+    text-align:center;
+    font-size:24px;
+}
+
+/* NAV */
+nav {
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    background:#111827;
+    padding:10px;
+    flex-wrap:wrap;
+}
+
+nav button {
+    padding:10px 15px;
+    border:none;
+    background:#1f2937;
+    color:white;
+    cursor:pointer;
+    border-radius:6px;
+}
+
+nav button:hover {
+    background:#16a34a;
+}
+
+/* SECTIONS */
+.container { padding:20px; }
+.section { display:none; }
+.active { display:block; }
+
+/* CARDS */
+.card {
+    background:#1f2937;
+    padding:15px;
+    margin:10px 0;
+    border-radius:10px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.card:hover {
+    transform:scale(1.02);
+    background:#16a34a;
+}
+
+.detail {
+    display:none;
+    margin-top:10px;
+    font-size:14px;
+    color:#d1d5db;
+}
+
+/* QURAN */
+.arabic {
+    direction:rtl;
+    font-size:22px;
+    line-height:2;
+}
+
+select {
+    padding:10px;
+    width:100%;
+    margin-top:10px;
+}
+
+/* QUIZ */
+.quiz-btn {
+    padding:10px;
+    margin:5px;
+    background:#16a34a;
+    border:none;
+    color:white;
+    cursor:pointer;
+}
+
+/* FOOTER */
+footer {
+    text-align:center;
+    padding:20px;
+    background:#111827;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+🕌 Hafiz Quran Academy  
+<br>👨‍🏫 Hafiz Muhammad Wajid Bhatti
+</header>
+
+<nav>
+<button onclick="show('home')">Home</button>
+<button onclick="show('quran')">Quran</button>
+<button onclick="show('tajweed')">Tajweed</button>
+<button onclick="show('quiz')">Quiz</button>
+</nav>
+
+<div class="container">
+
+<!-- HOME -->
+<div id="home" class="section active">
+<div class="card">
+<h2>Welcome</h2>
+<p>Professional Quran Learning Platform</p>
+</div>
+</div>
+
+<!-- QURAN -->
+<div id="quran" class="section">
+<h2>📖 Quran</h2>
+<select id="surahSelect"></select>
+<div id="quranText" class="arabic"></div>
+</div>
+
+<!-- TAJWEED -->
+<div id="tajweed" class="section">
+<h2>📘 Tajweed Rules</h2>
+
+<div class="card" onclick="toggle(this)">
+<b>Noon Sakin</b>
+<div class="detail">Izhar: Clear sound<br>Idgham: Merge<br>Iqlab: Change<br>Ikhfa: Hidden</div>
+</div>
+
+<div class="card" onclick="toggle(this)">
+<b>Meem Sakin</b>
+<div class="detail">Ikhfa Shafawi, Idgham Mimi, Izhar</div>
+</div>
+
+<div class="card" onclick="toggle(this)">
+<b>Madd</b>
+<div class="detail">Stretching rules: 2,4,6 harakat</div>
+</div>
+
+<div class="card" onclick="toggle(this)">
+<b>Qalqalah</b>
+<div class="detail">Echo sound letters: Qutb Jad</div>
+</div>
+
+<div class="card" onclick="toggle(this)">
+<b>Ghunnah</b>
+<div class="detail">Nasal sound (2 counts)</div>
+</div>
+
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="section">
+<h2>🧠 Quiz</h2>
+<p id="question"></p>
+<div id="options"></div>
+<p id="result"></p>
+</div>
+
+</div>
+
+<footer>
+Follow us:
+<a href="https://www.instagram.com/hafizquranacademy7061/V" target="_blank" style="color:lightgreen;">
+Instagram
+</a>
+</footer>
+
+<script>
+
+// NAV
+function show(id){
+    document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+}
+
+// TOGGLE TAJWEED
+function toggle(el){
+    let d = el.querySelector(".detail");
+    d.style.display = d.style.display === "block" ? "none" : "block";
+}
+
+// QURAN API
+async function loadSurah(){
+    let res = await fetch("https://api.alquran.cloud/v1/surah");
+    let data = await res.json();
+
+    data.data.forEach(s=>{
+        let opt=document.createElement("option");
+        opt.value=s.number;
+        opt.text=s.englishName;
+        surahSelect.appendChild(opt);
+    });
+
+    surahSelect.onchange=loadAyah;
+    loadAyah();
+}
+
+async function loadAyah(){
+    let id=surahSelect.value;
+
+    let res=await fetch(`https://api.alquran.cloud/v1/surah/${id}/editions/quran-uthmani`);
+    let data=await res.json();
+
+    let arabic=data.data[0].ayahs;
+    let html="";
+
+    arabic.forEach(a=>{
+        html+=`<p>${a.text}</p>`;
+    });
+
+    quranText.innerHTML=html;
+}
+
+// QUIZ SYSTEM
+const quizData=[
+{
+q:"Surah Fatiha ayat?",
+a:["7","5","6"],
+c:0
+},
+{
+q:"Qalqalah letters?",
+a:["Qutb Jad","Alif Lam","Noon Meem"],
+c:0
+},
+{
+q:"Ghunnah duration?",
+a:["2","4","6"],
+c:0
+}
+];
+
+let current=0;
+
+function loadQuiz(){
+    let q=quizData[current];
+    question.innerText=q.q;
+    options.innerHTML="";
+
+    q.a.forEach((opt,i)=>{
+        let btn=document.createElement("button");
+        btn.className="quiz-btn";
+        btn.innerText=opt;
+        btn.onclick=()=>check(i);
+        options.appendChild(btn);
+    });
+}
+
+function check(i){
+    if(i===quizData[current].c){
+        result.innerText="Correct ✔️";
+    } else {
+        result.innerText="Wrong ❗";
+    }
+
+    current=(current+1)%quizData.length;
+    setTimeout(loadQuiz,1000);
+}
+
+// INIT
+loadSurah();
+loadQuiz();
+
+</script>
+
+</body>
+</html>
